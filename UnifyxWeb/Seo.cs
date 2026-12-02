@@ -28,6 +28,7 @@ public static class Seo
                 ("", null, "weekly", "1.0"),
                 ("Pricing", null, "monthly", "0.9"),
                 ("Products", null, "monthly", "0.8"),
+                ("Modules", null, "monthly", "0.8"),
                 ("Contact", null, "yearly", "0.8"),
                 ("News", null, "weekly", "0.6"),
                 ("Privacy", null, "yearly", "0.2"),
@@ -38,6 +39,9 @@ public static class Seo
                 foreach (var p in await db.Products.AsNoTracking().Where(x => x.IsActive)
                              .Select(x => new { x.Slug, x.UpdatedAt }).ToListAsync())
                     pages.Add(("Products/" + p.Slug, p.UpdatedAt, "monthly", "0.7"));
+                foreach (var m in await db.ModulePages.AsNoTracking().Where(x => x.IsActive)
+                             .Select(x => new { x.Slug, x.UpdatedAt }).ToListAsync())
+                    pages.Add(("Modules/" + m.Slug, m.UpdatedAt, "monthly", "0.8"));
                 foreach (var n in await db.NewsPosts.AsNoTracking().Where(x => x.IsPublished && x.PublishedOn <= DateTime.Today)
                              .Select(x => new { x.Id, x.PublishedOn }).ToListAsync())
                     pages.Add(("News/" + n.Id, n.PublishedOn, "yearly", "0.5"));

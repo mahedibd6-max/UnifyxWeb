@@ -21,6 +21,7 @@ public class SiteDbContext : IdentityDbContext<IdentityUser>
     public DbSet<SiteText> SiteTexts => Set<SiteText>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ModuleItem> ModuleItems => Set<ModuleItem>();
+    public DbSet<ModulePage> ModulePages => Set<ModulePage>();
     public DbSet<VisitDay> VisitDays => Set<VisitDay>();
     public DbSet<VisitPage> VisitPages => Set<VisitPage>();
 
@@ -29,6 +30,7 @@ public class SiteDbContext : IdentityDbContext<IdentityUser>
         base.OnModelCreating(b);
         b.Entity<SiteText>().HasIndex(x => x.Key).IsUnique();
         b.Entity<Product>().HasIndex(x => x.Slug).IsUnique();
+        b.Entity<ModulePage>().HasIndex(x => x.Slug).IsUnique();
         b.Entity<VisitDay>().HasIndex(x => x.Date).IsUnique();
         b.Entity<VisitPage>().HasIndex(x => new { x.Date, x.Path }).IsUnique();
     }
@@ -101,6 +103,44 @@ public class ModuleItem
     [StringLength(800)] public string? PointsBn { get; set; }
     public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
+    // The module's own page (Admin → Module pages), opened when the card is clicked. Empty = not a link.
+    [StringLength(60)] public string? PageSlug { get; set; }
+}
+
+// A module's own page for search engines and visitors: /en/Modules/<slug>.
+public class ModulePage
+{
+    public int Id { get; set; }
+    [Required, StringLength(60), RegularExpression("^[a-z0-9]+(-[a-z0-9]+)*$", ErrorMessage = "Use small letters, numbers and dashes, e.g. payroll")]
+    public string Slug { get; set; } = "";
+    [StringLength(8)] public string? Icon { get; set; }
+    [Required, StringLength(80)] public string NameEn { get; set; } = "";
+    [StringLength(80)] public string? NameBn { get; set; }
+    // Big heading at the top of the page.
+    [StringLength(160)] public string? HeadlineEn { get; set; }
+    [StringLength(160)] public string? HeadlineBn { get; set; }
+    // The problem it solves, one or two short paragraphs.
+    [StringLength(1500)] public string? IntroEn { get; set; }
+    [StringLength(1500)] public string? IntroBn { get; set; }
+    // One card per line: icon | name | one-line text | point; point; point
+    [StringLength(4000)] public string? FeaturesEn { get; set; }
+    [StringLength(4000)] public string? FeaturesBn { get; set; }
+    // Who it is for, one per line.
+    [StringLength(800)] public string? AudienceEn { get; set; }
+    [StringLength(800)] public string? AudienceBn { get; set; }
+    // Questions, one per line: question | answer
+    [StringLength(4000)] public string? FaqEn { get; set; }
+    [StringLength(4000)] public string? FaqBn { get; set; }
+    [StringLength(70)] public string? SeoTitleEn { get; set; }
+    [StringLength(70)] public string? SeoTitleBn { get; set; }
+    [StringLength(300)] public string? SeoDescriptionEn { get; set; }
+    [StringLength(300)] public string? SeoDescriptionBn { get; set; }
+    [StringLength(300)] public string? ImagePath { get; set; }
+    // Other module pages that work with this one, e.g. "hr, accounts".
+    [StringLength(200)] public string? Related { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
 // A product shown under "Products" in the menu, with its own page.

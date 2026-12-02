@@ -94,6 +94,22 @@
                         </div>
                     </div>
                 }
+                @if (MM.Items.Count > 0)
+                {
+                    <div class="nav-dd">
+                        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-haspopup="true">@C.T("layout.m01", "Modules", "মডিউল") <span class="dd-caret" aria-hidden="true">▾</span></button>
+                        <div class="nav-dd-menu">
+                            @foreach (var md in MM.Items)
+                            {
+                                <a href="@MM.Link(md)">
+                                    <span class="dd-ic" aria-hidden="true">@(string.IsNullOrEmpty(md.Icon) ? "▣" : md.Icon)</span>
+                                    <span class="dd-txt"><b>@MM.Name(md)</b></span>
+                                </a>
+                            }
+                            <a class="dd-all" href="@L.Url("Modules")">@C.T("layout.m02", "All modules", "সব মডিউল") →</a>
+                        </div>
+                    </div>
+                }
                 <a href="@L.Url()#features" data-section="features">@C.T("layout.005", "Features", "সুবিধা")</a>
                 <a href="@L.Url()#industries" data-section="industries">@C.T("layout.006", "Who it's for", "কাদের জন্য")</a>
                 <a href="@L.Url("News")" data-page="news">@C.T("layout.007", "News", "খবর")</a>
@@ -131,11 +147,18 @@
             </div>
             <div>
                 <h4>@C.T("layout.013", "Product", "পণ্য")</h4>
-                <a href="@L.Url()#modules">@C.T("layout.014", "Modules", "মডিউল")</a>
+                <a href="@(MM.Items.Count > 0 ? L.Url("Modules") : L.Url() + "#modules")">@C.T("layout.014", "Modules", "মডিউল")</a>
                 <a href="@L.Url("Pricing")">@C.T("layout.015", "Pricing", "প্যাকেজ")</a>
                 <a href="@site.AppUrl">@C.T("layout.016", "Login", "লগইন")</a>
                 @if (!string.IsNullOrWhiteSpace(freeText)) { <a href="@signupUrl">@C.T("layout.p06", "Open a free shop account", "ফ্রি দোকানের অ্যাকাউন্ট খুলুন")</a> }
             </div>
+            @if (MM.Items.Count > 0)
+            {
+                <div>
+                    <h4>@C.T("layout.m03", "Modules", "মডিউল")</h4>
+                    @foreach (var md in MM.Items) { <a href="@MM.Link(md)">@MM.Name(md)</a> }
+                </div>
+            }
             <div>
                 <h4>@C.T("layout.017", "Company", "প্রতিষ্ঠান")</h4>
                 <a href="@L.Url("Contact")">@C.T("layout.018", "Contact", "যোগাযোগ")</a>

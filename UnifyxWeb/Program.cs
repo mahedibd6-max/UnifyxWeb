@@ -22,6 +22,7 @@ builder.Services.AddScoped<DemoMailer>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ContentText>();
 builder.Services.AddScoped<ProductMenu>();
+builder.Services.AddScoped<ModuleMenu>();
 builder.Services.AddScoped<VisitStats>();
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site"));

@@ -1,0 +1,171 @@
+@page "{slug?}"
+@model UnifyxWeb.Pages.Modules.IndexModel
+@{
+    var m = Model.One;
+    if (m == null)
+    {
+        ViewData["Title"] = C.T("modules.001", "ERP modules", "ERP মডিউল");
+        ViewData["FullTitle"] = C.T("modules.002", "ERP modules for Bangladesh: HR, payroll, inventory, accounts | Unifyx", "বাংলাদেশের ERP মডিউল: এইচআর, বেতন, স্টক, হিসাব | Unifyx");
+        ViewData["Description"] = C.T("modules.003", "Pick only the modules you need — HR and attendance, payroll with Bangladesh income tax, inventory, purchase, sales with VAT, accounts, fixed assets and issue tracking.", "শুধু দরকারি মডিউল নিন — এইচআর ও হাজিরা, আয়কর অনুযায়ী বেতন, স্টক, ক্রয়, ভ্যাটসহ বিক্রয়, হিসাব, স্থায়ী সম্পদ আর কাজের টিকেট।");
+    }
+    else
+    {
+        ViewData["Title"] = MM.Name(m);
+        ViewData["Brand"] = "Unifyx ERP";
+        if (!string.IsNullOrWhiteSpace(MM.SeoTitle(m))) ViewData["FullTitle"] = MM.SeoTitle(m);
+        var desc = !string.IsNullOrWhiteSpace(MM.SeoDescription(m)) ? MM.SeoDescription(m) : MM.Intro(m);
+        if (!string.IsNullOrWhiteSpace(desc)) ViewData["Description"] = desc.Length > 300 ? desc[..297] + "…" : desc;
+        if (!string.IsNullOrEmpty(m.ImagePath)) ViewData["OgImage"] = m.ImagePath;
+    }
+}
+@section Head {
+    @if (m != null)
+    {
+        var origin = Seo.Origin(ViewContext.HttpContext.Request);
+        var url = Seo.Url(origin, L.Code, "Modules/" + m.Slug);
+        var graph = new List<object>
+        {
+            new Dictionary<string, object>
+            {
+                ["@context"] = "https://schema.org", ["@type"] = "SoftwareApplication",
+                ["name"] = "Unifyx ERP — " + MM.Name(m),
+                ["description"] = ViewData["Description"] as string ?? MM.Headline(m),
+                ["applicationCategory"] = "BusinessApplication", ["operatingSystem"] = "Web browser",
+                ["areaServed"] = "Bangladesh", ["inLanguage"] = new[] { "bn", "en" }, ["url"] = url,
+                ["publisher"] = new Dictionary<string, object> { ["@type"] = "Organization", ["name"] = "Unifyx", ["url"] = origin }
+            },
+            new Dictionary<string, object>
+            {
+                ["@context"] = "https://schema.org", ["@type"] = "BreadcrumbList",
+                ["itemListElement"] = new object[]
+                {
+                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = C.T("modules.001", "ERP modules", "ERP মডিউল"), ["item"] = Seo.Url(origin, L.Code, "Modules") },
+                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = MM.Name(m), ["item"] = url }
+                }
+            }
+        };
+        var faq = MM.Faq(m);
+        if (faq.Count > 0)
+        {
+            graph.Add(new Dictionary<string, object>
+            {
+                ["@context"] = "https://schema.org", ["@type"] = "FAQPage",
+                ["mainEntity"] = faq.Select(f => new Dictionary<string, object>
+                {
+                    ["@type"] = "Question", ["name"] = f.Q,
+                    ["acceptedAnswer"] = new Dictionary<string, object> { ["@type"] = "Answer", ["text"] = f.A }
+                }).ToArray()
+            });
+        }
+        var json = System.Text.Json.JsonSerializer.Serialize(graph, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("</", "<\\/");
+        <script type="application/ld+json">@Html.Raw(json)</script>
+    }
+}
+@if (m == null)
+{
+    <div class="page-head"><div class="wrap">
+        <span class="eyebrow">@C.T("modules.001", "ERP modules", "ERP মডিউল")</span>
+        <h1>@C.T("modules.004", "Take only the modules your business needs", "আপনার প্রতিষ্ঠানের যে মডিউল দরকার, শুধু সেটাই নিন")</h1>
+        <p class="muted" style="max-width:680px">@C.T("modules.005", "Every module shares one set of data, so nothing is entered twice. Start small and add more as you grow.", "সব মডিউল একই তথ্য ব্যবহার করে, তাই কিছুই দুবার এন্ট্রি দিতে হয় না। ছোট করে শুরু করুন, বড় হলে আরও যোগ করুন।")</p>
+    </div></div>
+    <section><div class="wrap">
+        <div class="product-grid">
+            @foreach (var x in Model.Items)
+            {
+                <a class="card product-card" href="@MM.Link(x)">
+                    <div class="product-top"><span class="product-ic" aria-hidden="true">@(string.IsNullOrEmpty(x.Icon) ? "▣" : x.Icon)</span></div>
+                    <h3>@MM.Name(x)</h3>
+                    <p>@MM.Headline(x)</p>
+                    <span class="product-more">@C.T("products.005", "Learn more", "বিস্তারিত") →</span>
+                </a>
+            }
+        </div>
+    </div></section>
+}
+else
+{
+    var cards = MM.Features(m).Where(UnifyxWeb.ProductMenu.IsCard).Select(UnifyxWeb.ProductMenu.Card).ToArray();
+    var audience = MM.Audience(m);
+    var faq = MM.Faq(m);
+    var related = MM.RelatedOf(m);
+    // The demo form ticks this module (its keys: HRM, Payroll, Inventory …).
+    string demoKey = m.Slug switch { "hr" => "HRM", "payroll" => "Payroll", "inventory" => "Inventory", "purchase" => "Purchase", "sales" => "Sales", "accounts" => "Accounts", "asset" => "Asset", "issue-tracking" => "IssueTracking", _ => "" };
+    string demoUrl = L.Url("Contact") + (demoKey.Length > 0 ? "?m=" + demoKey : "") + "#demo";
+    <div class="page-head product-head"><div class="wrap">
+        <nav class="crumbs" aria-label="@C.T("modules.006", "You are here", "আপনি এখানে")"><a href="@L.Url("Modules")">@C.T("modules.001", "ERP modules", "ERP মডিউল")</a> › <span>@MM.Name(m)</span></nav>
+        <div class="product-title">
+            <span class="product-ic big" aria-hidden="true">@(string.IsNullOrEmpty(m.Icon) ? "▣" : m.Icon)</span>
+            <div>
+                <span class="eyebrow">@MM.Name(m)</span>
+                <h1>@MM.Headline(m)</h1>
+            </div>
+        </div>
+        <div class="hero-cta">
+            <a class="btn btn-accent btn-lg" href="@demoUrl">@C.T("modules.007", "Get a free demo", "ফ্রি ডেমো নিন")</a>
+            <a class="btn btn-ghost btn-lg" href="@L.Url("Pricing")">@C.T("modules.008", "See packages", "প্যাকেজ দেখুন")</a>
+        </div>
+    </div></div>
+
+    <section><div class="wrap product-body @(string.IsNullOrEmpty(m.ImagePath) ? "no-pic" : "")">
+        <div class="prose">@TextFormat.Paragraphs(MM.Intro(m))</div>
+        @if (!string.IsNullOrEmpty(m.ImagePath)) { <img class="product-shot" src="@m.ImagePath" alt="@MM.Name(m) — Unifyx ERP" loading="lazy" /> }
+    </div></section>
+
+    @if (cards.Length > 0)
+    {
+        <section class="section-alt"><div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">@C.T("products.007", "What you get", "যা পাবেন")</span>
+                <h2>@C.T("modules.009", "What the module does", "মডিউলটা যা যা করে")</h2>
+            </div>
+            <div class="grid-4">
+                @foreach (var c in cards)
+                {
+                    <div class="card">
+                        <div class="icon" aria-hidden="true">@c.Icon</div>
+                        <h3>@c.Name</h3>
+                        @if (!string.IsNullOrWhiteSpace(c.Text)) { <p>@c.Text</p> }
+                        @if (c.Points.Length > 0) { <ul>@foreach (var pt in c.Points) { <li>@pt</li> }</ul> }
+                    </div>
+                }
+            </div>
+        </div></section>
+    }
+
+    @if (audience.Length > 0)
+    {
+        <section><div class="wrap">
+            <div class="section-head"><h2>@C.T("modules.010", "Who it is for", "কাদের জন্য")</h2></div>
+            <ul class="product-features module-audience">@foreach (var a in audience) { <li>@a</li> }</ul>
+        </div></section>
+    }
+
+    @if (faq.Count > 0)
+    {
+        <section class="section-alt"><div class="wrap" style="max-width:860px">
+            <div class="section-head"><h2>@C.T("modules.011", "Questions", "প্রশ্নোত্তর")</h2></div>
+            @foreach (var f in faq) { <details class="faq"><summary>@f.Q</summary><p>@f.A</p></details> }
+        </div></section>
+    }
+
+    <section><div class="wrap">
+        @if (related.Count > 0)
+        {
+            <div class="section-head"><h2>@C.T("modules.012", "Works together with", "এর সাথে মিলে কাজ করে")</h2></div>
+            <div class="product-grid">
+                @foreach (var r in related)
+                {
+                    <a class="card product-card" href="@MM.Link(r)">
+                        <div class="product-top"><span class="product-ic" aria-hidden="true">@(string.IsNullOrEmpty(r.Icon) ? "▣" : r.Icon)</span></div>
+                        <h3>@MM.Name(r)</h3>
+                        <span class="product-more">@C.T("products.005", "Learn more", "বিস্তারিত") →</span>
+                    </a>
+                }
+            </div>
+        }
+        <div class="hero-cta" style="justify-content:center;margin-top:36px">
+            <a class="btn btn-accent btn-lg" href="@demoUrl">@C.T("modules.007", "Get a free demo", "ফ্রি ডেমো নিন")</a>
+            <a class="btn btn-ghost btn-lg" href="@L.Url("Modules")">@C.T("modules.013", "All modules", "সব মডিউল")</a>
+        </div>
+    </div></section>
+}

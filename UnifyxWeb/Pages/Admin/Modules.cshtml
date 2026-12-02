@@ -41,6 +41,7 @@
         <div class="field"><label asp-for="Input.PointsBn">Points (বাংলা)</label><textarea asp-for="Input.PointsBn" rows="4"></textarea></div>
         <div class="field"><label asp-for="Input.Icon">Icon</label><input asp-for="Input.Icon" maxlength="8" placeholder="🏭" /><div class="hint">Click an icon below, or type / paste any emoji.</div><partial name="_IconPicker" /></div>
         <div class="field"><label asp-for="Input.SortOrder">Order</label><input asp-for="Input.SortOrder" /><div class="hint">1 shows first.</div></div>
+        <div class="field"><label asp-for="Input.PageSlug">Opens this module page</label><input asp-for="Input.PageSlug" placeholder="payroll" /><div class="hint">Address of a page in <a href="/admin/modulepages">Module pages</a>. The card on the home page becomes a link to it. Empty = no link.</div></div>
         <div class="field"><label><input type="checkbox" asp-for="Input.IsActive" /> Show on the website</label></div>
     </div>
     <button class="btn btn-primary" type="submit" style="margin-top:1rem">Save</button>

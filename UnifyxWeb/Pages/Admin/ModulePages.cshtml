@@ -1,0 +1,63 @@
+@page
+@model UnifyxWeb.Pages.Admin.ModulePagesModel
+@{ ViewData["Title"] = "Module pages"; }
+<h2>Module pages</h2>
+<p class="muted">Each module has its own page at <b>/en/Modules/…</b> and <b>/bn/Modules/…</b>: in the <b>Modules ▾</b> menu, on the home page cards, in the footer and in the sitemap for Google. Hide a page by unticking <b>Show on the website</b>.</p>
+@if (Model.Saved != null) { <div class="ok-msg">@Model.Saved</div> }
+<div class="panel">
+    @if (Model.Items.Count == 0) { <p class="muted">No module pages yet.</p> }
+    @foreach (var p in Model.Items)
+    {
+        <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;border-bottom:1px solid var(--line);padding:.6rem 0">
+            <div><b>@p.SortOrder.</b> <span style="font-size:1.2rem">@p.Icon</span> @p.NameEn <span class="muted">· /Modules/@p.Slug</span>
+                @if (!p.IsActive) { <span class="muted">(hidden)</span> }</div>
+            <div style="display:flex;gap:.5rem">
+                @if (p.IsActive) { <a class="btn btn-ghost btn-sm" href="/bn/Modules/@p.Slug" target="_blank" rel="noopener">View ↗</a> }
+                <a class="btn btn-ghost btn-sm" href="?edit=@p.Id">Edit</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" class="inline" onsubmit="return confirm('Delete this module page?')">
+                    <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+<form method="post" asp-page-handler="Save" enctype="multipart/form-data" class="panel">
+    <h3>@(Model.Input.Id == 0 ? "Add a module page" : "Change module page")</h3>
+    <input type="hidden" asp-for="Input.Id" />
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+    <div class="form-grid">
+        <div class="field"><label asp-for="Input.NameEn">Module name (English)</label><input asp-for="Input.NameEn" placeholder="Payroll" /></div>
+        <div class="field"><label asp-for="Input.NameBn">Module name (বাংলা)</label><input asp-for="Input.NameBn" placeholder="বেতন" /></div>
+        <div class="field"><label asp-for="Input.HeadlineEn">Big heading (English)</label><input asp-for="Input.HeadlineEn" maxlength="160" placeholder="Payroll software with Bangladesh income tax" /><div class="hint">The first line visitors read. Put the words people search for.</div></div>
+        <div class="field"><label asp-for="Input.HeadlineBn">Big heading (বাংলা)</label><input asp-for="Input.HeadlineBn" maxlength="160" /></div>
+        <div class="field"><label asp-for="Input.IntroEn">The problem it solves (English)</label><textarea asp-for="Input.IntroEn" rows="5"></textarea><div class="hint">One or two short paragraphs. Leave an empty line between paragraphs.</div></div>
+        <div class="field"><label asp-for="Input.IntroBn">The problem it solves (বাংলা)</label><textarea asp-for="Input.IntroBn" rows="5"></textarea></div>
+        <div class="field"><label asp-for="Input.FeaturesEn">Feature cards (English)</label><textarea asp-for="Input.FeaturesEn" rows="8"></textarea><div class="hint">One card per line: <code>icon | name | one-line text | point; point; point</code></div></div>
+        <div class="field"><label asp-for="Input.FeaturesBn">Feature cards (বাংলা)</label><textarea asp-for="Input.FeaturesBn" rows="8"></textarea><div class="hint">একই নিয়ম: <code>আইকন | নাম | এক লাইনের বর্ণনা | পয়েন্ট; পয়েন্ট; পয়েন্ট</code></div></div>
+        <div class="field"><label asp-for="Input.AudienceEn">Who it is for (English)</label><textarea asp-for="Input.AudienceEn" rows="4"></textarea><div class="hint">One per line.</div></div>
+        <div class="field"><label asp-for="Input.AudienceBn">Who it is for (বাংলা)</label><textarea asp-for="Input.AudienceBn" rows="4"></textarea></div>
+        <div class="field"><label asp-for="Input.FaqEn">Questions (English)</label><textarea asp-for="Input.FaqEn" rows="6"></textarea><div class="hint">One per line: <code>question | answer</code>. Google can show them under the link.</div></div>
+        <div class="field"><label asp-for="Input.FaqBn">Questions (বাংলা)</label><textarea asp-for="Input.FaqBn" rows="6"></textarea><div class="hint"><code>প্রশ্ন | উত্তর</code></div></div>
+        <div class="field"><label asp-for="Input.SeoTitleEn">Google title (English)</label><input asp-for="Input.SeoTitleEn" maxlength="70" /><div class="hint">The blue link on Google (60–70 letters). Empty = the module name.</div></div>
+        <div class="field"><label asp-for="Input.SeoTitleBn">Google title (বাংলা)</label><input asp-for="Input.SeoTitleBn" maxlength="70" /></div>
+        <div class="field"><label asp-for="Input.SeoDescriptionEn">Google description (English)</label><textarea asp-for="Input.SeoDescriptionEn" rows="3" maxlength="300"></textarea><div class="hint">The grey lines under the link (about 150–160 letters).</div></div>
+        <div class="field"><label asp-for="Input.SeoDescriptionBn">Google description (বাংলা)</label><textarea asp-for="Input.SeoDescriptionBn" rows="3" maxlength="300"></textarea></div>
+        <div class="field"><label asp-for="Input.Icon">Icon</label><input asp-for="Input.Icon" placeholder="💰" maxlength="8" /><partial name="_IconPicker" /></div>
+        <div class="field"><label asp-for="Input.Slug">Page address</label><input asp-for="Input.Slug" placeholder="made from the name" /><div class="hint">/bn/Modules/<b>this-part</b>. Changing it breaks old links on Google — keep it once set.</div></div>
+        <div class="field"><label asp-for="Input.Related">Works together with</label><input asp-for="Input.Related" placeholder="hr, accounts" /><div class="hint">Page addresses of other modules, separated by commas.</div></div>
+        <div class="field"><label asp-for="Input.SortOrder">Order</label><input asp-for="Input.SortOrder" /></div>
+        <div class="field">
+            <label asp-for="Image">Picture (optional)</label>
+            @if (!string.IsNullOrEmpty(Model.Input.ImagePath))
+            {
+                <img src="@Model.Input.ImagePath" alt="" style="max-width:220px;border-radius:8px;margin-bottom:.4rem" />
+                <div><label><input type="checkbox" asp-for="RemoveImage" /> Remove picture</label></div>
+            }
+            <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <div class="hint">A screenshot of the module. JPG, PNG or WebP, up to 3 MB.</div>
+        </div>
+        <div class="field"><label><input type="checkbox" asp-for="Input.IsActive" /> Show on the website</label></div>
+    </div>
+    <button class="btn btn-primary" type="submit" style="margin-top:1rem">Save</button>
+    @if (Model.Input.Id != 0) { <a class="btn btn-ghost" href="/admin/modulepages" style="margin-top:1rem">Cancel</a> }
+</form>

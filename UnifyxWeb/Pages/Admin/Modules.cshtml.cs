@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using UnifyxWeb.Data;
 
 namespace UnifyxWeb.Pages.Admin;
@@ -9,7 +10,8 @@ namespace UnifyxWeb.Pages.Admin;
 public class ModulesModel : PageModel
 {
     private readonly SiteDbContext _db;
-    public ModulesModel(SiteDbContext db) => _db = db;
+    private readonly IMemoryCache _cache;
+    public ModulesModel(SiteDbContext db, IMemoryCache cache) { _db = db; _cache = cache; }
 
     public List<ModuleItem> Items { get; set; } = new();
     [BindProperty] public ModuleItem Input { get; set; } = new();
@@ -45,7 +47,7 @@ public class ModulesModel : PageModel
             {
                 Icon = BuiltInIcons[i], NameEn = name.En, NameBn = name.Bn, TextEn = text.En, TextBn = text.Bn,
                 PointsEn = string.Join("\n", p1.En, p2.En, p3.En), PointsBn = string.Join("\n", p1.Bn, p2.Bn, p3.Bn),
-                SortOrder = i + 1, IsActive = true
+                SortOrder = i + 1, IsActive = true, PageSlug = ModuleMenu.BuiltInSlugs[i]
             });
         }
         await _db.SaveChangesAsync();
@@ -62,7 +64,9 @@ public class ModulesModel : PageModel
         row.TextEn = T(Input.TextEn); row.TextBn = T(Input.TextBn);
         row.PointsEn = T(Input.PointsEn); row.PointsBn = T(Input.PointsBn);
         row.SortOrder = Input.SortOrder; row.IsActive = Input.IsActive;
+        row.PageSlug = T(Input.PageSlug)?.ToLowerInvariant();
         await _db.SaveChangesAsync();
+        ModuleMenu.Clear(_cache);
         Saved = "Saved.";
         return RedirectToPage();
     }

@@ -608,3 +608,18 @@ html:not([data-theme="dark"]) .nav-dd-menu a:not(.dd-all):hover .dd-ic { backgro
 /* "14 days free" button in the top menu */
 .btn-free { background: #138a52; color: #fff; }
 .btn-free:hover { background: #0f6f42; color: #fff; }
+
+
+/* Module pages (/Modules/payroll …) */
+.crumbs { font-size: .9rem; color: var(--muted, #64748b); margin-bottom: 1rem; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+.module-audience { columns: 2; column-gap: 2rem; }
+@media (max-width: 640px) { .module-audience { columns: 1; } }
+.card h3 a.card-link { color: inherit; text-decoration: none; }
+.card h3 a.card-link:hover { color: var(--blue); }
+.card .more-link { display: inline-block; margin-top: .6rem; font-weight: 600; text-decoration: none; }
+.card .more-link:hover { text-decoration: underline; }
+.footer-grid:has(> div:nth-child(5)) { grid-template-columns: 1.6fr 1fr 1fr 1fr 1.2fr; }
+@media (max-width: 860px) { .footer-grid:has(> div:nth-child(5)) { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .footer-grid:has(> div:nth-child(5)) { grid-template-columns: 1fr; } }

@@ -27,6 +27,7 @@ public static class SiteSeed
             await AddShopProductAsync(db);
             await ShopProductSeoAsync(db);
             await ShopProductDemoAsync(db);
+            await ModulePageSeed.RunAsync(db);
 
             var cfg = sp.GetRequiredService<IConfiguration>();
             string? email = cfg["AdminSeed:Email"], password = cfg["AdminSeed:Password"];

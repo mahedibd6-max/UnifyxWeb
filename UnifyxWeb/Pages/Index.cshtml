@@ -136,14 +136,21 @@
                     ? Model.Modules.Select(m => (m.Icon ?? "▣", Pick(m.NameEn, m.NameBn, m.NameEn), Pick(m.TextEn, m.TextBn, ""),
                         Pick(m.PointsEn, m.PointsBn, "").Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))).ToArray()
                     : modules;
+                // Each card links to its module page (Admin → Module pages), when that page is shown.
+                var moduleLinks = Model.Modules.Count > 0
+                    ? Model.Modules.Select(m => MM.LinkOf(m.PageSlug)).ToArray()
+                    : ModuleMenu.BuiltInSlugs.Select(s => MM.LinkOf(s)).ToArray();
+                int mi = 0;
             }
             @foreach (var (icon, name, text, points) in shownModules)
             {
+                var link = mi < moduleLinks.Length ? moduleLinks[mi] : null; mi++;
                 <div class="card">
                     <div class="icon" aria-hidden="true">@icon</div>
-                    <h3>@name</h3>
+                    <h3>@if (link != null) { <a href="@link" class="card-link">@name</a> } else { @name }</h3>
                     <p>@text</p>
                     @if (points.Length > 0) { <ul>@foreach (var p in points) { <li>@p</li> }</ul> }
+                    @if (link != null) { <a href="@link" class="more-link">@C.T("modules.014", "Learn more", "বিস্তারিত দেখুন") →</a> }
                 </div>
             }
         </div>
