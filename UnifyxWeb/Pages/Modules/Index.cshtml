@@ -2,6 +2,9 @@
 @model UnifyxWeb.Pages.Modules.IndexModel
 @{
     var m = Model.One;
+    // Modules belong to the main product: Products › Unifyx ERP › Payroll.
+    var mainProduct = PM.Items.FirstOrDefault(x => x.UseHomePage);
+    string mainName = mainProduct != null ? PM.Name(mainProduct) : "Unifyx ERP";
     if (m == null)
     {
         ViewData["Title"] = C.T("modules.001", "ERP modules", "ERP মডিউল");
@@ -39,8 +42,9 @@
                 ["@context"] = "https://schema.org", ["@type"] = "BreadcrumbList",
                 ["itemListElement"] = new object[]
                 {
-                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = C.T("modules.001", "ERP modules", "ERP মডিউল"), ["item"] = Seo.Url(origin, L.Code, "Modules") },
-                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = MM.Name(m), ["item"] = url }
+                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = C.T("modules.015", "Products", "পণ্য"), ["item"] = Seo.Url(origin, L.Code, "Products") },
+                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = mainName, ["item"] = Seo.Url(origin, L.Code, "Modules") },
+                    new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = MM.Name(m), ["item"] = url }
                 }
             }
         };
@@ -64,7 +68,8 @@
 @if (m == null)
 {
     <div class="page-head"><div class="wrap">
-        <span class="eyebrow">@C.T("modules.001", "ERP modules", "ERP মডিউল")</span>
+        <nav class="crumbs" aria-label="@C.T("modules.006", "You are here", "আপনি এখানে")"><a href="@L.Url("Products")">@C.T("modules.015", "Products", "পণ্য")</a> › <span>@mainName</span></nav>
+        <span class="eyebrow">@mainName — @C.T("modules.001", "ERP modules", "ERP মডিউল")</span>
         <h1>@C.T("modules.004", "Take only the modules your business needs", "আপনার প্রতিষ্ঠানের যে মডিউল দরকার, শুধু সেটাই নিন")</h1>
         <p class="muted" style="max-width:680px">@C.T("modules.005", "Every module shares one set of data, so nothing is entered twice. Start small and add more as you grow.", "সব মডিউল একই তথ্য ব্যবহার করে, তাই কিছুই দুবার এন্ট্রি দিতে হয় না। ছোট করে শুরু করুন, বড় হলে আরও যোগ করুন।")</p>
     </div></div>
@@ -92,7 +97,7 @@ else
     string demoKey = m.Slug switch { "hr" => "HRM", "payroll" => "Payroll", "inventory" => "Inventory", "purchase" => "Purchase", "sales" => "Sales", "accounts" => "Accounts", "asset" => "Asset", "issue-tracking" => "IssueTracking", _ => "" };
     string demoUrl = L.Url("Contact") + (demoKey.Length > 0 ? "?m=" + demoKey : "") + "#demo";
     <div class="page-head product-head"><div class="wrap">
-        <nav class="crumbs" aria-label="@C.T("modules.006", "You are here", "আপনি এখানে")"><a href="@L.Url("Modules")">@C.T("modules.001", "ERP modules", "ERP মডিউল")</a> › <span>@MM.Name(m)</span></nav>
+        <nav class="crumbs" aria-label="@C.T("modules.006", "You are here", "আপনি এখানে")"><a href="@L.Url("Products")">@C.T("modules.015", "Products", "পণ্য")</a> › <a href="@L.Url("Modules")">@mainName</a> › <span>@MM.Name(m)</span></nav>
         <div class="product-title">
             <span class="product-ic big" aria-hidden="true">@(string.IsNullOrEmpty(m.Icon) ? "▣" : m.Icon)</span>
             <div>

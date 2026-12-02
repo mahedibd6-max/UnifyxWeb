@@ -73,7 +73,13 @@
             </a>
             <button class="nav-toggle" aria-label="@C.T("layout.003", "Menu", "মেনু")" aria-expanded="false" aria-controls="navLinks">☰</button>
             <nav id="navLinks" class="nav-links">
-                @if (PM.Items.Count == 0)
+                @{
+                    // One "Products" menu: the main product's modules on the left, the other products on the right.
+                    var mainProduct = PM.Items.FirstOrDefault(x => x.UseHomePage);
+                    var otherProducts = PM.Items.Where(x => !x.UseHomePage).ToList();
+                    bool megaMenu = MM.Items.Count > 0;
+                }
+                @if (PM.Items.Count == 0 && !megaMenu)
                 {
                     <a href="@L.Url()#modules" data-section="modules">@C.T("layout.004", "Modules", "মডিউল")</a>
                 }
@@ -81,32 +87,48 @@
                 {
                     <div class="nav-dd">
                         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-haspopup="true">@C.T("layout.p01", "Products", "পণ্য") <span class="dd-caret" aria-hidden="true">▾</span></button>
-                        <div class="nav-dd-menu">
-                            @foreach (var pr in PM.Items)
+                        <div class="nav-dd-menu @(megaMenu ? "nav-dd-mega" : "")">
+                            @if (megaMenu)
                             {
-                                <a href="@PM.Link(pr)">
-                                    <span class="dd-ic" aria-hidden="true">@(string.IsNullOrEmpty(pr.Icon) ? "▣" : pr.Icon)</span>
-                                    <span class="dd-txt"><b>@PM.Name(pr)</b>@if (!string.IsNullOrWhiteSpace(PM.Tagline(pr))) { <small>@PM.Tagline(pr)</small> }</span>
-                                    @if (pr.ComingSoon) { <em class="dd-soon">@C.T("layout.p03", "Coming soon", "শিগগিরই আসছে")</em> }
-                                </a>
+                                <div class="dd-col">
+                                    <div class="dd-head">@(mainProduct != null ? PM.Name(mainProduct) : "Unifyx ERP") — @C.T("layout.m05", "modules", "মডিউলসমূহ")</div>
+                                    @foreach (var md in MM.Items)
+                                    {
+                                        <a href="@MM.Link(md)">
+                                            <span class="dd-ic" aria-hidden="true">@(string.IsNullOrEmpty(md.Icon) ? "▣" : md.Icon)</span>
+                                            <span class="dd-txt"><b>@MM.Name(md)</b></span>
+                                        </a>
+                                    }
+                                    <a class="dd-all" href="@L.Url("Modules")">@C.T("layout.m02", "All modules", "সব মডিউল") →</a>
+                                </div>
+                                @if (otherProducts.Count > 0)
+                                {
+                                    <div class="dd-col">
+                                        <div class="dd-head">@C.T("layout.m06", "Other products", "অন্য পণ্য")</div>
+                                        @foreach (var pr in otherProducts)
+                                        {
+                                            <a href="@PM.Link(pr)">
+                                                <span class="dd-ic" aria-hidden="true">@(string.IsNullOrEmpty(pr.Icon) ? "▣" : pr.Icon)</span>
+                                                <span class="dd-txt"><b>@PM.Name(pr)</b>@if (!string.IsNullOrWhiteSpace(PM.Tagline(pr))) { <small>@PM.Tagline(pr)</small> }</span>
+                                                @if (pr.ComingSoon) { <em class="dd-soon">@C.T("layout.p03", "Coming soon", "শিগগিরই আসছে")</em> }
+                                            </a>
+                                        }
+                                        <a class="dd-all" href="@L.Url("Products")">@C.T("layout.p02", "All products", "সব পণ্য") →</a>
+                                    </div>
+                                }
                             }
-                            <a class="dd-all" href="@L.Url("Products")">@C.T("layout.p02", "All products", "সব পণ্য") →</a>
-                        </div>
-                    </div>
-                }
-                @if (MM.Items.Count > 0)
-                {
-                    <div class="nav-dd">
-                        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-haspopup="true">@C.T("layout.m01", "Modules", "মডিউল") <span class="dd-caret" aria-hidden="true">▾</span></button>
-                        <div class="nav-dd-menu">
-                            @foreach (var md in MM.Items)
+                            else
                             {
-                                <a href="@MM.Link(md)">
-                                    <span class="dd-ic" aria-hidden="true">@(string.IsNullOrEmpty(md.Icon) ? "▣" : md.Icon)</span>
-                                    <span class="dd-txt"><b>@MM.Name(md)</b></span>
-                                </a>
+                                @foreach (var pr in PM.Items)
+                                {
+                                    <a href="@PM.Link(pr)">
+                                        <span class="dd-ic" aria-hidden="true">@(string.IsNullOrEmpty(pr.Icon) ? "▣" : pr.Icon)</span>
+                                        <span class="dd-txt"><b>@PM.Name(pr)</b>@if (!string.IsNullOrWhiteSpace(PM.Tagline(pr))) { <small>@PM.Tagline(pr)</small> }</span>
+                                        @if (pr.ComingSoon) { <em class="dd-soon">@C.T("layout.p03", "Coming soon", "শিগগিরই আসছে")</em> }
+                                    </a>
+                                }
+                                <a class="dd-all" href="@L.Url("Products")">@C.T("layout.p02", "All products", "সব পণ্য") →</a>
                             }
-                            <a class="dd-all" href="@L.Url("Modules")">@C.T("layout.m02", "All modules", "সব মডিউল") →</a>
                         </div>
                     </div>
                 }
@@ -155,7 +177,7 @@
             @if (MM.Items.Count > 0)
             {
                 <div>
-                    <h4>@C.T("layout.m03", "Modules", "মডিউল")</h4>
+                    <h4>@C.T("layout.m04", "Modules", "মডিউল")</h4>
                     @foreach (var md in MM.Items) { <a href="@MM.Link(md)">@MM.Name(md)</a> }
                 </div>
             }

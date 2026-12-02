@@ -32,7 +32,7 @@
         document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { dd.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dd.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } });
     });
-    if (location.pathname.toLowerCase().indexOf('/products') > 0) {
+    if (/\/(products|modules)(\/|$)/.test(location.pathname.toLowerCase())) {
         var pb = document.querySelector('.nav-dd-btn'); if (pb) pb.classList.add('active');
     }
 

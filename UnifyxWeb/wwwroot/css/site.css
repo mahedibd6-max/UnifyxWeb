@@ -623,3 +623,27 @@ html:not([data-theme="dark"]) .nav-dd-menu a:not(.dd-all):hover .dd-ic { backgro
 .footer-grid:has(> div:nth-child(5)) { grid-template-columns: 1.6fr 1fr 1fr 1fr 1.2fr; }
 @media (max-width: 860px) { .footer-grid:has(> div:nth-child(5)) { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .footer-grid:has(> div:nth-child(5)) { grid-template-columns: 1fr; } }
+
+
+/* "Products" menu with two columns: the ERP's modules, then the other products */
+.nav-dd-menu.nav-dd-mega { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .5rem 1rem; width: 800px; max-width: calc(100vw - 32px); padding: .8rem; left: 0; translate: -20% 0; }
+.nav-dd-mega .dd-col { display: grid; align-content: start; gap: .1rem; min-width: 0; }
+.nav-dd-mega .dd-col + .dd-col { grid-template-columns: minmax(0, 1fr); }
+.nav-dd-mega .dd-col + .dd-col a { flex-wrap: wrap; min-width: 0; }
+.nav-dd-mega .dd-txt small { white-space: normal; }
+.nav-dd-mega .dd-col + .dd-col .dd-txt { flex: 1 1 calc(100% - 60px); }
+.nav-dd-mega .dd-col + .dd-col .dd-soon { margin: -.2rem 0 0 calc(40px + .75rem); }
+.nav-dd-mega .dd-col:first-child { grid-template-columns: 1fr 1fr; column-gap: .3rem; }
+.nav-dd-mega .dd-col:first-child .dd-head, .nav-dd-mega .dd-col:first-child .dd-all { grid-column: 1 / -1; }
+.nav-dd-mega .dd-col + .dd-col { border-left: 1px solid var(--line); padding-left: 1rem; }
+.nav-dd-mega .dd-head { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue); padding: .3rem .7rem .5rem; }
+.nav-dd-mega .dd-col:first-child a { padding: .45rem .6rem; }
+.nav-dd-mega .dd-col:first-child .dd-ic { width: 34px; height: 34px; font-size: 1.1rem; }
+html[data-theme="dark"] .nav-dd-mega .dd-col + .dd-col { border-color: #23344d; }
+html[data-theme="dark"] .nav-dd-mega .dd-head { color: #7fb2f0; }
+@media (max-width: 960px) {
+  .nav-dd-menu.nav-dd-mega { grid-template-columns: 1fr; width: auto; max-width: none; padding: 0 0 0 .4rem; display: none; translate: none; }
+  .nav-dd.open .nav-dd-menu.nav-dd-mega { display: grid; }
+  .nav-dd-mega .dd-col:first-child { grid-template-columns: 1fr; }
+  .nav-dd-mega .dd-col + .dd-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: .4rem; }
+}
